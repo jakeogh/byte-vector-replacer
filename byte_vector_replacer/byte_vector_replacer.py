@@ -6,6 +6,8 @@
 
 
 import os
+import sys
+from collections.abc import Iterator
 from pathlib import Path
 from signal import SIG_DFL
 from signal import SIGPIPE
@@ -15,10 +17,8 @@ import click
 from asserttool import ic
 from clicktool import click_add_options
 from clicktool import click_global_options
-from clicktool import tvicgvd
-from globalverbose import gvd
+from clicktool import tvic
 from replace_text import replace_text_in_file
-from unmp import unmp
 
 signal(SIGPIPE, SIG_DFL)
 
@@ -29,7 +29,6 @@ class GuardFoundError(ValueError):
 #b"verbose,\n": b"verbose: Union[bool, int, float],\n",
 def get_pairs(verbose: bool = False,) -> dict:
     pair_dict = {
-        b"from enumerate_input import enumerate_input\n": b"from unmp import unmp\n",
         b"debug=debug,\n": None,
         b"debug=debug,": None,
         b" debug=debug": None,
@@ -49,7 +48,6 @@ def get_pairs(verbose: bool = False,) -> dict:
         b"verbose=debug": b"verbose=verbose",
         b"@add_options(click_global_options)\n": b"@click_add_options(click_global_options)\n",
         b"@click.group()\n": b"@click.group(no_args_is_help=True)\n",
-        b"from printtool import output\n": b"from mptool import output\n",
         b", ,": b",",
         b"from asserttool import eprint\n": b"from eprint import eprint\n",
         b"from asserttool import tv\n": b"from clicktool import tv\n",
@@ -114,7 +112,6 @@ def get_pairs(verbose: bool = False,) -> dict:
         b"Union[bool, int, float]": b"bool | int | float",
         b"Union[list, tuple]": b"list | tuple",
         b"Optional[list | tuple]": b"None | list | tuple",
-        b"from mptool import unmp": b"from unmp import unmp",
         b"# pylint: disable=C0305  # Trailing newlines editor should fix automatically, pointless warning": None,
         b"# flake8: noqa           # flake8 has no per file settings :(": None,
         b"Optional[Decimal]": b"None | Decimal",
@@ -133,12 +130,18 @@ def get_pairs(verbose: bool = False,) -> dict:
         b"from iridb.StatusLine import StatusLine": b"from statustool.StatusLine import StatusLine",
         b"verbose: bool | int | float = False,": b"verbose: bool = False,",
         b"from timetool import get_timestamp": b"from timestamptool import get_timestamp",
-        b'    tty, verbose = tv(\n        ctx=ctx,\n        verbose=verbose,\n        verbose_inf=verbose_inf,\n    )\n': b'    tty, verbose = tvicgvd(\n        ctx=ctx,\n        verbose=verbose,\n        verbose_inf=verbose_inf,\n        ic=ic,\n        gvd=gvd,\n    )\n',
+        b'    tty, verbose = tv(\n        ctx=ctx,\n        verbose=verbose,\n        verbose_inf=verbose_inf,\n    )\n': b'    tty, verbose = tvic(\n        ctx=ctx,\n        verbose=verbose,\n        verbose_inf=verbose_inf,\n        ic=ic,\n    )\n',
         b'    if not verbose:\n        ic.disable()\n    else:\n        ic.enable()\n\n    if verbose_inf:\n        gvd.enable()\n': None,
-        b'from clicktool import tv\n': b'from clicktool import tvicgvd\n',
+        b'from clicktool import tv\n': b'from clicktool import tvic\n',
         b'from typing import Callable\n': b'from collections.abc import Callable\n',
     }
     return pair_dict
+
+
+def _stdin_paths() -> Iterator[bytes]:
+    for line in sys.stdin.buffer.read().split(b"\n"):
+        if line:
+            yield line
 
 
 def byte_vector_replacer(
@@ -181,22 +184,17 @@ def cli(
     verbose: bool = False,
 ) -> None:
 
-    tty, verbose = tvicgvd(
+    tty, verbose = tvic(
         ctx=ctx,
         verbose=verbose,
         verbose_inf=verbose_inf,
         ic=ic,
-        gvd=gvd,
     )
 
     if paths:
         iterator = paths
     else:
-        iterator = unmp(
-            valid_types=[
-                bytes,
-            ],
-        )
+        iterator = _stdin_paths()
     del paths
 
     pair_dict = get_pairs()
