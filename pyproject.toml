@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "byte_vector_replacer"
-version = "1!0.0.1792814328"
+version = "1!0.0.1797119829"
 description = "manages and applies dict of automatically replaced byte vectors in ~/.config"
 authors = [
     { name = "Justin Keogh", email = "github.com@v6y.net" },
@@ -14,8 +14,8 @@ authors = [
 dependencies = [
     "click",
     "asserttool @ git+https://github.com/jakeogh/asserttool@4bd23a06c2161e488415acde89c29537e6720cc1",
-    "clicktool @ git+https://github.com/jakeogh/clicktool@fe263331c27a4b392ce04261d83267759098d6b7",
-    "replace-text @ git+https://github.com/jakeogh/replace-text@d5501d2d16c6b70df8d3aa444a2139eb3b73b406",
+    "clicktool @ git+https://github.com/jakeogh/clicktool@826ffb53efd23d11f5b1a6fc366d5c0889220019",
+    "replace-text @ git+https://github.com/jakeogh/replace-text@007d764215a31232c6d4348dedfac909573b9d2b",
 ]
 license = "ISC"
 requires-python = ">=3.11"
